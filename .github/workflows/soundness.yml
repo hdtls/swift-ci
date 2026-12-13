@@ -144,6 +144,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.soundness-plan.outputs.matrix) }}
+    env:
+      GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
       - name: Install git
         if: ${{ matrix.check == 'shell' }}
@@ -155,6 +157,7 @@ jobs:
           # The API breakage check clones the repository again with
           # `swift package diagnose-api-breaking-changes`, which fails for a
           # private repository unless the credentials persist.
+          token: $GITHUB_TOKEN
           persist-credentials: ${{ matrix.check == 'api-breakage' || matrix.check == 'docs' }}
           submodules: true
           fetch-tags: ${{ matrix.full_history }}
@@ -170,8 +173,8 @@ jobs:
       - name: Authorize git operations
         if: ${{ matrix.check == 'api-breakage' || matrix.check == 'docs' }}
         run: |
-          if [ -n "${{ secrets.PERSONAL_ACCESS_TOKEN }}" ]; then
-            git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "${{ secrets.PERSONAL_ACCESS_TOKEN }}" | base64 | tr -d '\n')"
+          if [ -n "$GITHUB_TOKEN" ]; then
+            git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
           fi
 
       - name: Pre-build

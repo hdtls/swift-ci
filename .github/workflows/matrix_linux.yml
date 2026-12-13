@@ -30,6 +30,8 @@ jobs:
       matrix: ${{ fromJson(inputs.matrix_string) }}
     container:
       image: ${{ contains(matrix.swift_version, 'nightly') && 'swiftlang/swift' || 'swift' }}:${{ matrix.swift_version }}-${{ matrix.os_version }}
+    env:
+      GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -40,8 +42,8 @@ jobs:
       - name: Run matrix job (Linux)
         timeout-minutes: 60
         run: |
-          if [ -n "${{ secrets.PERSONAL_ACCESS_TOKEN }}" ]; then
-            git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "${{ secrets.PERSONAL_ACCESS_TOKEN }}" | base64 | tr -d '\n')"
+          if [ -n "$GITHUB_TOKEN" ]; then
+            git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
           fi
 
           clang --version
