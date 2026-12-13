@@ -1,4 +1,4 @@
-name: Matrix (Windows)
+name: Test Plan (Windows)
 
 on:
   workflow_call:
@@ -23,8 +23,8 @@ concurrency:
 
 jobs:
   execute-matrix:
-    name: ${{ matrix.definitions.platform }} (${{ matrix.definitions.swift_version }} - ${{ matrix.definitions.os_version }})
-    runs-on: ${{ matrix.definitions.runner }}
+    name: ${{ matrix.platform }} (${{ matrix.swift_version }} - ${{ matrix.os_version }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(inputs.matrix_string) }}
@@ -66,9 +66,9 @@ jobs:
           Invoke-Program swift --version
           Invoke-Program swift test --version
 
-          ${{ matrix.definitions.pre_build_command }}
-          Invoke-Program ${{ matrix.definitions.build_command }} ${{ matrix.definitions.build_command_options }}
+          ${{ matrix.pre_build_command }}
+          Invoke-Program ${{ matrix.build_command }} ${{ matrix.build_command_options }}
           '@ >> $env:TEMP\scripts\run.ps1
 
-          $Image = "${{ contains(matrix.definitions.swift_version, 'nightly') && 'swiftlang/swift' || 'swift' }}:${{ matrix.definitions.swift_version }}-${{ matrix.definitions.os_version }}"
-          docker run -v ${{ github.workspace }}:C:\_w\work -v $env:TEMP\scripts:C:\_w\scripts -e CI=$env:CI -e GITHUB_ACTIONS=$env:GITHUB_ACTIONS -e SWIFT_VERSION=${{ matrix.definitions.swift_version }} $Image powershell.exe -NoLogo -File C:\_w\scripts\run.ps1
+          $Image = "${{ contains(matrix.swift_version, 'nightly') && 'swiftlang/swift' || 'swift' }}:${{ matrix.swift_version }}-${{ matrix.os_version }}"
+          docker run -v ${{ github.workspace }}:C:\_w\work -v $env:TEMP\scripts:C:\_w\scripts -e CI=$env:CI -e GITHUB_ACTIONS=$env:GITHUB_ACTIONS -e SWIFT_VERSION=${{ matrix.swift_version }} $Image powershell.exe -NoLogo -File C:\_w\scripts\run.ps1

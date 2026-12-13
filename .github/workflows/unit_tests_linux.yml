@@ -93,13 +93,15 @@ on:
         required: false
 
 jobs:
-  unit-tests-matrix-linux:
-    name: Matrix (Linux)
+  test-plan:
+    name: Test Plan (Linux)
     runs-on: ubuntu-26.04-arm
     outputs:
-      tests-matrix: ${{ steps.tests-matrix.outputs.tests-matrix }}
+      matrix: ${{ steps.test-plan.outputs.matrix }}
+      check_count: ${{ steps.test-plan.outputs.check_count }}
     steps:
-      - id: tests-matrix
+      - name: Plan the tests
+        id: test-plan
         env:
           MATRIX_LINUX_RUNS_ON: ${{ inputs.linux_runs-on }}
           MATRIX_LINUX_PRE_BUILD_COMMAND: ${{ inputs.linux_pre_build_command }}
@@ -124,15 +126,19 @@ jobs:
           MATRIX_LINUX_NIGHTLY_MAIN_ENABLED: ${{ inputs.linux_nightly_main_enabled }}
           MATRIX_LINUX_NIGHTLY_MAIN_BUILD_COMMAND_OPTIONS: ${{ inputs.linux_nightly_main_build_command_options }}
         run: |
-          echo "tests-matrix=$(curl -s --retry 3 https://raw.githubusercontent.com/hdtls/swift-ci/main/.github/workflows/scripts/generate_matrix.sh | bash)" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          matrix=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/hdtls/swift-ci/main/.github/workflows/scripts/tests/plan-tests.sh | bash)
+          check_count=$(echo "$matrix" | jq '.include | length')
+          echo "check_count=$check_count" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
-  unit-tests-linux:
+  linux-test:
     name: Unit tests (Linux)
-    needs: unit-tests-matrix-linux
-    if: ${{ !contains(needs.unit-tests-matrix-linux.outputs.tests-matrix, '"definitions":[]') }}
+    needs: test-plan
+    if: ${{ !contains(needs.test-plan.outputs.matrix, '"include":[]') }}
     uses: hdtls/swift-ci/.github/workflows/matrix_linux.yml@main
     secrets:
       PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
     with:
       name: Unit tests (Linux)
-      matrix_string: "${{ needs.unit-tests-matrix-linux.outputs.tests-matrix }}"
+      matrix_string: "${{ needs.test-plan.outputs.matrix }}"

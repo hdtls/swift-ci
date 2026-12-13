@@ -1,4 +1,4 @@
-name: Matrix (Linux)
+name: Test Plan (Linux)
 
 on:
   workflow_call:
@@ -23,13 +23,13 @@ concurrency:
 
 jobs:
   execute-matrix:
-    name: ${{ matrix.definitions.platform }} (${{ matrix.definitions.swift_version }} - ${{ matrix.definitions.os_version }})
-    runs-on: ${{ matrix.definitions.runner }}
+    name: ${{ matrix.platform }} (${{ matrix.swift_version }} - ${{ matrix.os_version }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(inputs.matrix_string) }}
     container:
-      image: ${{ contains(matrix.definitions.swift_version, 'nightly') && 'swiftlang/swift' || 'swift' }}:${{ matrix.definitions.swift_version }}-${{ matrix.definitions.os_version }}
+      image: ${{ contains(matrix.swift_version, 'nightly') && 'swiftlang/swift' || 'swift' }}:${{ matrix.swift_version }}-${{ matrix.os_version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -47,5 +47,5 @@ jobs:
           clang --version
           swift --version
           swift test --version
-          ${{ matrix.definitions.pre_build_command }}
-          ${{ matrix.definitions.build_command }} ${{ matrix.definitions.build_command_options }}
+          ${{ matrix.pre_build_command }}
+          ${{ matrix.build_command }} ${{ matrix.build_command_options }}

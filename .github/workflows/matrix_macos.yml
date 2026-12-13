@@ -1,4 +1,4 @@
-name: Matrix (macOS)
+name: Test Plan (macOS)
 
 on:
   workflow_call:
@@ -23,8 +23,8 @@ concurrency:
 
 jobs:
   execute-matrix:
-    name: ${{ matrix.definitions.platform }} (${{ matrix.definitions.swift_version }} - ${{ matrix.definitions.os_version }} - ${{ matrix.definitions.tools_version }})
-    runs-on: ${{ matrix.definitions.runner }}
+    name: ${{ matrix.platform }} (${{ matrix.swift_version }} - ${{ matrix.os_version }} - ${{ matrix.tools_version }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(inputs.matrix_string) }}
@@ -36,7 +36,7 @@ jobs:
           submodules: true
 
       - name: Select Xcode
-        run: echo "DEVELOPER_DIR=/Applications/${{ matrix.definitions.tools_version }}.app" >> $GITHUB_ENV
+        run: echo "DEVELOPER_DIR=/Applications/${{ matrix.tools_version }}.app" >> $GITHUB_ENV
 
       - name: Run matrix job (macOS)
         timeout-minutes: 60
@@ -48,5 +48,5 @@ jobs:
           xcrun clang --version
           xcrun swift --version
           xcrun swift test --version
-          ${{ matrix.definitions.pre_build_command }}
-          ${{ matrix.definitions.build_command }} ${{ matrix.definitions.build_command_options }}
+          ${{ matrix.pre_build_command }}
+          ${{ matrix.build_command }} ${{ matrix.build_command_options }}

@@ -14,7 +14,7 @@
 ##===----------------------------------------------------------------------===##
 
 # Create matrix from inputs
-matrix='{"definitions": []}'
+entries="[]"
 
 matrix_append_definition() {
   local platform="$1"
@@ -30,7 +30,7 @@ matrix_append_definition() {
     local runner
     runner="$(echo "$item" | xargs)"
 
-    matrix=$(echo "$matrix" | jq -c \
+    entries=$(jq -c \
       --arg platform "$platform" \
       --arg swift_version "$swift_version" \
       --arg os_version "$os_version" \
@@ -39,7 +39,16 @@ matrix_append_definition() {
       --arg command "$command"  \
       --arg command_options "$command_options" \
       --arg runner "$runner" \
-      '.definitions[.definitions| length] |= . + { "platform": $platform, "runner": $runner, "swift_version": $swift_version, "os_version": $os_version, "tools_version": $tools_version, "pre_build_command": $pre_build_command, "build_command": $command, "build_command_options": $command_options }')
+      '. + [{ 
+          platform: $platform, 
+          runner: $runner, 
+          swift_version: $swift_version, 
+          os_version: $os_version, 
+          tools_version: $tools_version, 
+          pre_build_command: $pre_build_command, 
+          build_command: $command, 
+          build_command_options: $command_options 
+      }]' <<< "$entries")
   done
 }
 
@@ -133,11 +142,11 @@ if [ "$MATRIX_LINUX_6_4_ENABLED" == "true" ]; then
 fi
 
 if [ "$MATRIX_LINUX_NIGHTLY_RELEASE_ENABLED" == "true" ]; then
-  matrix_append_definition "Linux" "$MATRIX_LINUX_RUNS_ON" "nightly-6.4.x" "noble" "" "$MATRIX_LINUX_PRE_BUILD_COMMAND" "$MATRIX_LINUX_BUILD_COMMAND" "${MATRIX_LINUX_NIGHTLY_RELEASE_BUILD_COMMAND_OPTIONS:-$MATRIX_LINUX_BUILD_COMMAND_OPTIONS}"
+  matrix_append_definition "Linux" "$MATRIX_LINUX_RUNS_ON" "nightly-6.4.x" "ubuntu-resolute" "" "$MATRIX_LINUX_PRE_BUILD_COMMAND" "$MATRIX_LINUX_BUILD_COMMAND" "${MATRIX_LINUX_NIGHTLY_RELEASE_BUILD_COMMAND_OPTIONS:-$MATRIX_LINUX_BUILD_COMMAND_OPTIONS}"
 fi
 
 if [ "$MATRIX_LINUX_NIGHTLY_MAIN_ENABLED" == "true" ]; then
-  matrix_append_definition "Linux" "$MATRIX_LINUX_RUNS_ON" "nightly-main" "noble" "" "$MATRIX_LINUX_PRE_BUILD_COMMAND" "$MATRIX_LINUX_BUILD_COMMAND" "${MATRIX_LINUX_NIGHTLY_MAIN_BUILD_COMMAND_OPTIONS:-$MATRIX_LINUX_BUILD_COMMAND_OPTIONS}"
+  matrix_append_definition "Linux" "$MATRIX_LINUX_RUNS_ON" "nightly-main" "ubuntu-resolute" "" "$MATRIX_LINUX_PRE_BUILD_COMMAND" "$MATRIX_LINUX_BUILD_COMMAND" "${MATRIX_LINUX_NIGHTLY_MAIN_BUILD_COMMAND_OPTIONS:-$MATRIX_LINUX_BUILD_COMMAND_OPTIONS}"
 fi
 
 # Matrix (Windows)
@@ -218,4 +227,4 @@ if [ "$MATRIX_WINDOWS_NIGHTLY_MAIN_ENABLED" == "true" ]; then
   fi
 fi
 
-echo "$matrix" | jq -c
+jq -c '{include: .}' <<<"$entries"
