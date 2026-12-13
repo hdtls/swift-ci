@@ -105,14 +105,13 @@ concurrency:
 
 jobs:
   soundness-plan:
+    name: Soundness Plan
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.soundness-plan.outputs.matrix }}
       check_count: ${{ steps.soundness-plan.outputs.check_count }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
       - name: Plan the checks
         id: soundness-plan
         env:
@@ -132,7 +131,6 @@ jobs:
           set -euo pipefail
           matrix=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/hdtls/swift-ci/main/.github/workflows/scripts/soundness/plan-checks.sh | bash)
           check_count=$(echo "$matrix" | jq '.include | length')
-          echo "::notice::Running $check_count check(s): $(echo "$matrix" | jq -r '[.include[].name] | join(", ")')"
           echo "check_count=$check_count" >> $GITHUB_OUTPUT
           echo "matrix=$matrix" >> $GITHUB_OUTPUT
 
@@ -174,7 +172,7 @@ jobs:
         if: and(or(${{ matrix.check == 'api-breakage' }}, ${{ matrix.check == 'docs' }}), ${{ inputs.linux_pre_build_command != '' }})
         run: eval "${{ inputs.linux_pre_build_command }}"
 
-      - name: Run check
+      - name: Run matrix job (Linux)
         shell: bash
         env:
           LINUX_PRE_BUILD_COMMAND: ${{ inputs.linux_pre_build_command }}
