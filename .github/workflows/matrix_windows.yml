@@ -37,6 +37,8 @@ jobs:
 
       - name: Run matrix job (Windows)
         timeout-minutes: 60
+        env:
+          PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
         run: |
           mkdir $env:TEMP\scripts
           echo @'
@@ -56,8 +58,12 @@ jobs:
             }
           }
 
-          if (-not [string]::IsNullOrEmpty("${{ secrets.PERSONAL_ACCESS_TOKEN }}")) {
-            Invoke-Program git config --global --add url."https://x-access-token:${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          if (-not [string]::IsNullOrEmpty($env:PERSONAL_ACCESS_TOKEN)) {
+            $credential = "x-access-token:$($env:PERSONAL_ACCESS_TOKEN)"
+            $encoded = [Convert]::ToBase64String(
+              [Text.Encoding]::UTF8.GetBytes($credential)
+            )
+            Invoke-Program git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $encoded"
           }
 
           Invoke-Program cd $Source
