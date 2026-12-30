@@ -157,7 +157,6 @@ jobs:
           # The API breakage check clones the repository again with
           # `swift package diagnose-api-breaking-changes`, which fails for a
           # private repository unless the credentials persist.
-          token: $GITHUB_TOKEN
           persist-credentials: ${{ matrix.check == 'api-breakage' || matrix.check == 'docs' }}
           submodules: true
           fetch-tags: ${{ matrix.full_history }}
